@@ -87,6 +87,13 @@ const FIELD_ICON: Record<string, string> = {
   weather_wind: "wind", weather_direction: "wind", weather_rainfall: "rain", weather_humidity: "rain", weather_uv: "sun",
   weather_aqi: "cloud", baro: "gauge", week_tl: "flame", stamina: "bar", stress: "pulse", sleep_score: "bed",
   sleep_hrv_level: "heart", sedentary: "hand", sunriseset: "sun", chart_sun_angle: "sun",
+  today_run: "watch", today_bike: "watch", today_swim: "watch", today_elev: "watch",
+  week_run: "watch", week_bike: "watch", week_swim: "watch", week_elev: "watch",
+};
+/** Distance fields answer "distance" searches too: the watch shows their km or mi totals. */
+const DISTANCE_WORDS: Record<string, string> = {
+  today_run: "distance km miles today", today_bike: "distance km miles today", today_swim: "distance km miles today",
+  week_run: "distance km miles week", week_bike: "distance km miles week", week_swim: "distance km miles week",
 };
 const PAGE_ICON: Record<string, string> = { bars: "chart", sun: "sun", moon: "moon", "daily-a": "chart", "daily-b": "chart" };
 const PAGE_LABEL: Record<string, string> = { bars: msg("Barometer and tide"), sun: msg("Sun"), moon: msg("Moon"), "daily-a": msg("Daily stats"), "daily-b": msg("Daily activity") };
@@ -240,7 +247,7 @@ export function libraryItems(design: Design, ctx: LibraryContext): LibraryItem[]
       icon: FIELD_ICON[field.id] ?? (field.category === "Training" ? "watch" : "gauge"),
       sample: pair ? "12/24°" : field.kind === "state" ? undefined : `${field.sample}${field.unit ?? ""}`,
       added, layerId: `native:${field.id}`, ...fieldCaveat(field),
-      words: `${field.id} ${field.category}${pair ? " weather_temp_max minimum maximum low high" : ""}`,
+      words: `${field.id} ${field.category}${pair ? " weather_temp_max minimum maximum low high" : ""} ${DISTANCE_WORDS[field.id] ?? ""}`,
     });
   }
 

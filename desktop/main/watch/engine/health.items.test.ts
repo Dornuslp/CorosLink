@@ -162,8 +162,22 @@ describe("the whole path, against CorosKit", () => {
     return { health, afterNight };
   }
 
+  /** CorosKit's output without the day distance C-LINK adds from the watch's pedometer. */
+  const withoutDayDistance = (value: Record<string, unknown>): Record<string, unknown> => {
+    const out = JSON.parse(JSON.stringify(value)) as { insights?: { days?: Record<string, unknown>[] } };
+    for (const day of out.insights?.days ?? []) delete day.distanceMeters;
+    return out as Record<string, unknown>;
+  };
+  const withoutDistanceItems = (list: Item[]): Item[] => list.map((i) => {
+    if (i.collection !== "health.day") return i;
+    const body = JSON.parse(i.body) as Record<string, unknown>;
+    delete body.distanceMeters;
+    return { ...i, body: canonical(body) };
+  });
+
   it("keeps health.json as CorosKit's JSONEncoder writes it", () => {
-    expect(canonical(healthToJSON(one()))).toBe(canonical(swift.one));
+    expect(canonical(withoutDayDistance(healthToJSON(one())))).toBe(canonical(swift.one));
+    expect(healthToJSON(one()).insights).toMatchObject({ days: [{}, { distanceMeters: 6123 }] });
     const { health, afterNight } = two();
     expect(afterNight).toBe(canonical(swift.twoAfterNight));
     expect(canonical(healthToJSON(health))).toBe(canonical(swift.two));
@@ -171,7 +185,10 @@ describe("the whole path, against CorosKit", () => {
   });
 
   it("makes the health.day and health.night items CorosKit makes", () => {
-    expect(items(one(), { year: 2026, month: 1, day: 2 })).toEqual(swift.oneItems);
+    expect(withoutDistanceItems(items(one(), { year: 2026, month: 1, day: 2 }))).toEqual(swift.oneItems);
+    expect(items(one(), { year: 2026, month: 1, day: 2 })).toContainEqual({
+      collection: "health.day", id: "2026-01-02", body: expect.stringContaining("\"distanceMeters\":6123"),
+    });
     expect(items(two().health, { year: 2026, month: 10, day: 31 })).toEqual(swift.twoItems);
   });
 

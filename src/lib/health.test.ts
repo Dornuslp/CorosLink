@@ -80,7 +80,7 @@ describe("trend series", () => {
     // First day of the canvas series: 56 + scatter(0, 1) * 9.
     expect(month[0]).toBeCloseTo(56 + scatter(0, 1) * 9, 10);
     expect(month[10]).toBeCloseTo(56 + 10 * 0.12 + scatter(10, 1) * 9, 10);
-    expect(sampleHealth.trends.map((t) => t.values[t.values.length - 1])).toEqual([62, 48, 7.7, 28, 8412, 81]);
+    expect(sampleHealth.trends.map((t) => t.values[t.values.length - 1])).toEqual([62, 48, 7.7, 28, 8412, 8412 * 0.76, 81]);
   });
   it("has a year of plausible readings for the longer ranges", () => {
     for (const t of sampleHealth.trends) {

@@ -32,6 +32,8 @@ const trends: TrendSeries[] = [
     values: series((i, back) => 33 - drift(back) * 3 + scatter(i, 4) * 16, 28) },
   { id: "steps", name: msg("Steps"), hue: "orange", unit: "", format: "thousands",
     values: series((i, back) => 9400 + drift(back) * 900 + scatter(i, 5) * 5200, 8412) },
+  { id: "distance", name: msg("Distance"), hue: "blue", unit: "", format: "distance",
+    values: series((i, back) => (9400 + drift(back) * 900 + scatter(i, 5) * 5200) * 0.76, 8412 * 0.76) },
   { id: "energy", name: msg("Energy on waking"), hue: "mint", unit: "", format: "int",
     values: series((i, back) => 72 + drift(back) * 4 + scatter(i, 6) * 24, 81) },
 ];

@@ -61,6 +61,7 @@ describe("sync", () => {
       ] },
     });
     expect(state.alarms).toEqual([]);
+    expect(state.today).toMatchObject({ steps: 8412, distanceMeters: 6123 });
     expect((state.battery as { percent: number }).percent).toBeTypeOf("number");
 
     // Kept for next time, in the helper's layout.

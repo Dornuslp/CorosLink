@@ -172,6 +172,7 @@ export async function sync(host: SyncHost, request: SyncRequest): Promise<SyncRe
   const reading = health.today;
   if (reading && sameDay(reading.day, today)) {
     state.todaySteps = reading.steps;
+    state.todayDistanceMeters = reading.distanceMeters;
     state.todayCalories = reading.calories;
     state.todayExerciseMinutes = reading.activeSeconds === undefined ? undefined : Math.trunc(reading.activeSeconds / 60);
   }

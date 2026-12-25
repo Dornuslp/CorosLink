@@ -498,6 +498,7 @@ export function recordDailyHistory(health: WatchHealth, history: DailyHistory, p
     const previous = old.get(dayKey(day.day));
     if (previous) {
       day.steps = larger(day.steps, previous.steps);
+      day.distanceMeters = larger(day.distanceMeters, previous.distanceMeters);
       day.calories = larger(day.calories, previous.calories);
       day.exerciseMinutes = larger(day.exerciseMinutes, previous.exerciseMinutes);
     }
@@ -600,6 +601,7 @@ export function recordPedometer(health: WatchHealth, totals: PedometerTotals, no
 function applyToday(health: WatchHealth, today: TodayTotals, original: DayVitals): void {
   const vitals = { ...original };
   vitals.steps = larger(vitals.steps, today.steps);
+  vitals.distanceMeters = larger(vitals.distanceMeters, today.distanceMeters);
   vitals.calories = larger(vitals.calories, today.calories);
   vitals.exerciseMinutes = larger(vitals.exerciseMinutes, today.activeSeconds === undefined ? undefined : Math.trunc(today.activeSeconds / 60));
   const days = health.insights.days.filter((d) => dayKey(d.day) !== dayKey(vitals.day));

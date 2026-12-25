@@ -81,11 +81,15 @@ describe("the health cards (CKD13, CKD14)", () => {
     expect(c.bars!.at(-1)?.now).toBe(true);
     expect(c.status).toMatch(/· today’s average$/);
   });
-  it("draws daily activity against the watch's own goals, with seven days of steps", () => {
+  it("draws daily activity against the watch's own goals, with distance and seven days of steps", () => {
     const c = card<MetricCard>("daily_activity");
     expect(c.when).toBe("Today so far");
-    expect(c.rings?.map((r) => r.hue)).toEqual(["orange", "mint", "coral"]);
-    expect(c.rings?.map((r) => r.target)).toEqual([10_000, 30, 600]);
+    expect(c.rings?.map((r) => r.hue)).toEqual(["orange", "blue", "mint", "coral"]);
+    expect(c.rings?.map((r) => r.label)).toEqual(["steps", "km", "min exercise", "active kcal"]);
+    expect(c.rings![0].target).toBe(10_000);
+    expect(c.rings![1].value).toBeGreaterThan(0);
+    expect(c.rings![1].target).toBeGreaterThan(0);
+    expect(c.rings?.slice(2).map((r) => r.target)).toEqual([30, 600]);
     expect(c.bars).toHaveLength(7);
     expect(c.goal).toBe(10_000);
     expect(c.status).toMatch(/steps to go$/);
@@ -93,8 +97,8 @@ describe("the health cards (CKD13, CKD14)", () => {
   it("falls back to the athlete's 30-day usual where the watch sent no goal", () => {
     const c = card<MetricCard>("daily_activity", { ...healthFixture(), watch: { goals: { steps: 12_000 } } });
     expect(c.rings![0].target).toBe(12_000);
-    expect(c.rings![1].target % 5).toBe(0);
-    expect(c.rings![2].target % 50).toBe(0);
+    expect(c.rings![2].target % 5).toBe(0);
+    expect(c.rings![3].target % 50).toBe(0);
   });
   it("draws body weight over 90 days with its trend, body fat, lean mass and body age", () => {
     const c = card<MetricCard>("body");

@@ -153,17 +153,18 @@ function Bars({ bars, goal }: { bars: NonNullable<MetricCard["bars"]>; goal?: nu
 
 const RINGS_R = [52, 40, 28];
 
-/** Daily activity: three rings, each its share of its target, with the numbers beside them. */
+/** Daily activity: a ring per figure, each its share of its target, with the numbers beside them. */
 function Rings({ rings }: { rings: NonNullable<MetricCard["rings"]> }) {
+  const radii = rings.length > 3 ? [52, 41, 30, 19] : RINGS_R;
   return (
     <div className="hc-rings">
       <svg aria-hidden="true" width="124" height="124" viewBox="0 0 124 124">
         {rings.map((r, i) => {
-          const c = 2 * Math.PI * RINGS_R[i], f = Math.min(1, r.value / Math.max(1, r.target));
+          const c = 2 * Math.PI * radii[i], f = Math.min(1, r.value / Math.max(1, r.target));
           return (
             <g key={r.label}>
-              <circle cx="62" cy="62" r={RINGS_R[i]} fill="none" style={{ stroke: `color-mix(in srgb, var(--h-${r.hue}) 18%, transparent)`, strokeWidth: 10 }} />
-              <circle cx="62" cy="62" r={RINGS_R[i]} fill="none" transform="rotate(-90 62 62)" style={{ stroke: `var(--h-${r.hue})`, strokeWidth: 10, strokeLinecap: "round", strokeDasharray: `${(f * c).toFixed(1)} ${c.toFixed(1)}` }} />
+              <circle cx="62" cy="62" r={radii[i]} fill="none" style={{ stroke: `color-mix(in srgb, var(--h-${r.hue}) 18%, transparent)`, strokeWidth: 10 }} />
+              <circle cx="62" cy="62" r={radii[i]} fill="none" transform="rotate(-90 62 62)" style={{ stroke: `var(--h-${r.hue})`, strokeWidth: 10, strokeLinecap: "round", strokeDasharray: `${(f * c).toFixed(1)} ${c.toFixed(1)}` }} />
             </g>
           );
         })}

@@ -82,24 +82,27 @@ describe("healthFromItems", () => {
     expect(h.morning[1].today).toBe(`${v.restingHR} bpm`);
     const m = nights[nights.length - 1].body.totalMinutes!;
     expect(h.morning[2].today).toBe(`${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`);
-    expect(h.trends.map((t) => t.id)).toEqual(["hrv", "rhr", "sleep", "stress", "steps", "energy"]);
+    expect(h.trends.map((t) => t.id)).toEqual(["hrv", "rhr", "sleep", "stress", "steps", "distance", "energy"]);
     for (const t of h.trends) expect(t.values).toHaveLength(60);
     expect(h.trends[4].values[59]).toBe(v.steps);
+    expect(h.trends[5].values[59]).toBe(v.distanceMeters);
+    expect(h.trends[5]).toMatchObject({ format: "distance", name: "Distance" });
     // Energy goes back 14 days only: empty before that, the waking level after.
-    const waking = h.trends[5].values;
+    const waking = h.trends[6].values;
     expect(waking.slice(0, 46).every((x) => x == null)).toBe(true);
     expect(waking[59]).toBe(today.woke!.level);
   });
 
   it("leaves a missing day empty in every series", () => {
     const day = (d: number, body: Partial<NativeDayVitals>) => ({ id: `2026-11-${d}`, body: { day: { year: 2026, month: 11, day: d }, ...body } });
-    const h = healthFromItems([day(16, { hrv: 60, steps: 9000 }), day(17, { hrv: 64 }), day(20, { hrv: 58, steps: 4000 })],
+    const h = healthFromItems([day(16, { hrv: 60, steps: 9000, distanceMeters: 6900 }), day(17, { hrv: 64 }), day(20, { hrv: 58, steps: 4000 })],
       [{ id: "2026-11-17", body: { day: { year: 2026, month: 11, day: 17 }, totalMinutes: 450 } }], [], NOW);
     const by = Object.fromEntries(h.trends.map((t) => [t.id, t.values]));
     expect(by.hrv).toEqual([60, 64, null, null, 58]);
     expect(by.steps).toEqual([9000, null, null, null, 4000]);
+    expect(by.distance).toEqual([6900, null, null, null, null]);
     expect(by.sleep).toEqual([null, 7.5, null, null, null]);
-    expect(Object.keys(by)).toEqual(["hrv", "sleep", "steps"]);
+    expect(Object.keys(by)).toEqual(["hrv", "sleep", "steps", "distance"]);
     // HRV today 58, week mean of 60, 64, 58, range 58…64 → 0%. No sleep reading today: no Sleep row.
     expect(h.morning).toEqual([{ name: "HRV", today: "58 ms", week: "61", position: 0, hue: "cyan" }]);
     expect(h.energyNow).toBeNull();

@@ -26,7 +26,7 @@ export interface SleepNight {
 }
 
 /** Names of the hue tokens in globals.css (`--h-<name>`). */
-export type HealthHue = "cyan" | "rose" | "violet" | "coral" | "orange" | "mint" | "sky";
+export type HealthHue = "cyan" | "rose" | "violet" | "coral" | "orange" | "mint" | "sky" | "blue";
 
 export interface MorningMeasure {
   name: string;
@@ -39,7 +39,7 @@ export interface MorningMeasure {
   hue: HealthHue;
 }
 
-export type TrendFormat = "int" | "hours" | "thousands";
+export type TrendFormat = "int" | "hours" | "thousands" | "distance";
 
 export interface TrendSeries {
   id: string;

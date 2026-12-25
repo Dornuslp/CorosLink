@@ -87,6 +87,13 @@ describe("watch.state → the page", () => {
     expect(w.batteryHistory.summary).toBe("Last 2 days");
   });
 
+  it("shows the day's distance with the steps goal", () => {
+    const w = watchFromState({ goals: { steps: 10_000 }, today: { steps: 7_303, distanceMeters: 5_420 } }, [], NOW);
+    expect(w.goals[0].soFar).toBe("7,303 so far today · 5.42 km");
+    // A steps total without a distance keeps the old line.
+    expect(goalsOf({ goals: { steps: 10_000 }, today: { steps: 7_303 } })[0].soFar).toBe("7,303 so far today");
+  });
+
   it("shows only what the phone sent", () => {
     const w = watchFromState({ model: "PACE 4", goals: { steps: 8000 }, gpsMode: "dual", alarms: [{ slot: 3, enabled: true, hour: 5, minute: 5, days: [6, 0, 0, 9] }] }, [], NOW);
     expect(w.name).toBe("PACE 4");

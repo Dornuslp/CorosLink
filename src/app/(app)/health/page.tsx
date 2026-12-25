@@ -15,6 +15,7 @@ import { parseDay, thousands } from "@/lib/format";
 import { msg, t } from "@/lib/i18n";
 import { platformSlots } from "@/lib/platform";
 import { addDays, clockOfDay, dayLabel, dayMonth, durationShort, hoursLong, lastDays, mean, nightTotals, present } from "@/lib/health";
+import { distance } from "@/lib/units";
 
 type Range = "7" | "30" | "90" | "365";
 const RANGES = [
@@ -28,6 +29,7 @@ const FORMAT: Record<TrendFormat, (v: number) => string> = {
   int: (v) => String(Math.round(v)),
   hours: hoursLong,
   thousands,
+  distance: (v) => distance(v, 2),
 };
 
 const MORNING_COLUMNS = "minmax(0, 1.3fr) 72px 56px minmax(80px, 1fr)";

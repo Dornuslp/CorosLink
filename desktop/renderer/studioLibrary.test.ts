@@ -91,6 +91,7 @@ describe("Add → Live data", () => {
     expect(searchLibrary(items, "heart").map((i) => i.key)).toContain("layer:heartRate");
     expect(searchLibrary(items, "tide").map((i) => i.key)).toEqual(["chart:bars"]);
     expect(searchLibrary(items, "low high").map((i) => i.key)).toEqual(["native:weather_temp_min"]);
+    expect(searchLibrary(items, "distance").map((i) => i.key)).toEqual(expect.arrayContaining(["native:today_run", "native:today_bike", "native:week_swim"]));
     expect(searchLibrary(items, "zzz")).toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ import { weekdayName } from "@/lib/calendar";
 import { band, readinessDetailOf, type ReadinessPartKind } from "@/data/sync/trainingLocal";
 import { thousands } from "@/lib/format";
 import { msg, t } from "@/lib/i18n";
-import { weightIn, weightUnit } from "@/lib/units";
+import { distanceIn, distanceUnit, weightIn, weightUnit } from "@/lib/units";
 import type { Built } from "./cards";
 import { dayOfRef, quoted, shiftDay, shownDay, shownDayMonth, shownWeekday, today, type AthleteItems, type Clock } from "./items";
 
@@ -150,7 +150,7 @@ function usualTarget(history: readonly number[], step: number, fallback: number)
   return seen.length >= 7 ? Math.max(step, Math.round(mean(seen) / step) * step) : fallback;
 }
 
-const hasActivity = (v: NativeDayVitals | undefined) => !!v && (v.steps != null || v.exerciseMinutes != null || v.calories != null);
+const hasActivity = (v: NativeDayVitals | undefined) => !!v && (v.steps != null || v.distanceMeters != null || v.exerciseMinutes != null || v.calories != null);
 const goalOf = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined);
 
 function dailyActivity(items: AthleteItems, clock: Clock, base: Pick<MetricCard, "id" | "title" | "read">): Built<MetricCard> {
@@ -163,12 +163,13 @@ function dailyActivity(items: AthleteItems, clock: Clock, base: Pick<MetricCard,
   // The watch's own daily goals; the athlete's 30-day usual where the watch hasn't sent one.
   const watch = items.watch?.goals;
   const month = days.filter((d) => d.day < shown.day && d.day >= shiftDay(shown.day, -30)).map((d) => d.v);
+  const distanceGoal = usualTarget(month.map((v) => (v.distanceMeters == null ? 0 : distanceIn(v.distanceMeters))), 0.5, 8);
   const goals = {
     steps: goalOf(watch?.steps) ?? usualTarget(month.map((v) => v.steps ?? 0), 500, 10_000),
     exercise: goalOf(watch?.exerciseMinutes) ?? usualTarget(month.map((v) => v.exerciseMinutes ?? 0), 5, 30),
     kcal: goalOf(watch?.calories) ?? usualTarget(month.map((v) => v.calories ?? 0), 50, 600),
   };
-  const steps = shown.v.steps ?? 0, exercise = shown.v.exerciseMinutes ?? 0, kcal = shown.v.calories ?? 0;
+  const steps = shown.v.steps ?? 0, distanceMeters = shown.v.distanceMeters ?? 0, exercise = shown.v.exerciseMinutes ?? 0, kcal = shown.v.calories ?? 0;
   const closed = [steps >= goals.steps ? t("Steps") : "", exercise >= goals.exercise ? t("Exercise") : "", kcal >= goals.kcal ? t("Active kcal") : ""].filter(Boolean);
   const left = Math.max(0, goals.steps - steps);
   const week = Array.from({ length: 7 }, (_, k) => shiftDay(shown.day, k - 6)).map((day) => ({ day, v: days.find((d) => d.day === day)?.v.steps ?? 0 }));
@@ -184,6 +185,7 @@ function dailyActivity(items: AthleteItems, clock: Clock, base: Pick<MetricCard,
       tiles: [],
       rings: [
         { label: t("steps"), value: steps, target: goals.steps, unit: "", hue: "orange" },
+        ...(distanceMeters > 0 ? [{ label: distanceUnit(), value: Math.round(distanceIn(distanceMeters) * 10) / 10, target: distanceGoal, unit: "", hue: "blue" as const }] : []),
         { label: t("min exercise"), value: exercise, target: goals.exercise, unit: "", hue: "mint" },
         { label: t("active kcal"), value: kcal, target: goals.kcal, unit: "", hue: "coral" },
       ],

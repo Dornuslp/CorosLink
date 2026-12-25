@@ -114,9 +114,10 @@ describe("mapping CorosLink's rows", () => {
       ],
       [{ start_ts: 1792368000, end_ts: 1792395000, day: "2026-10-22", total_minutes: 430, awake_minutes: 20, light_minutes: 230, deep_minutes: 90, rem_minutes: 90, avg_hr: 52 }],
     );
-    expect(out.map((c) => `${c.collection}/${c.id}`)).toEqual(["health.night/2026-10-22", "health.day/2026-10-21", "health.day/2026-10-22"]);
+    expect(out.map((c) => `${c.collection}/${c.id}`)).toEqual(["health.night/2026-10-22", "health.day/2026-10-21", "health.day/2026-10-22", "health.day/2026-10-23"]);
     expect(out[1].body).toEqual({ day: { year: 2026, month: 10, day: 21 }, steps: 7250, calories: 540, exerciseMinutes: 30 });
     expect(out[2].body).toMatchObject({ sleepMinutes: 430 });
+    expect(out[3].body).toEqual({ day: { year: 2026, month: 10, day: 23 }, distanceMeters: 500 });
   });
 
   it("makes one night of a day's sleep sessions", () => {

@@ -255,6 +255,8 @@ export interface TrainingSnapshotBody {
 export interface NativeDayVitals {
   day: CalendarDay;
   steps?: number;
+  /** Distance travelled that day in metres, from the watch's pedometer. Desktop extension; phones ignore it. */
+  distanceMeters?: number;
   /** Active kcal counted by the watch for the day (added to resting energy for Fuel targets). */
   calories?: number;
   restingHR?: number;
@@ -333,7 +335,8 @@ export interface WatchStateBody {
   battery?: { percent: number; readAt?: RefDate };
   storage?: { usedBytes: number; totalBytes: number };
   goals?: { calories?: number; exerciseMinutes?: number; steps?: number };
-  today?: { calories?: number; exerciseMinutes?: number; steps?: number };
+  /** `distanceMeters` is C-LINK's extension: the watch's pedometer distance for today; phones ignore it. */
+  today?: { calories?: number; exerciseMinutes?: number; steps?: number; distanceMeters?: number };
   alarms?: WatchAlarmBody[];
   alarmsReadAt?: RefDate;
   gpsMode?: WatchGpsMode;

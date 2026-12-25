@@ -198,6 +198,17 @@ export function minutes(raw: string | undefined): number | undefined {
 
 const positive = (n: number | undefined, max = Infinity) => (n !== undefined && n > 0 && n <= max ? n : undefined);
 
+/** A distance as metres: `8.42 km`, `4.2 mi`, `5,200 m`, or a bare number in kilometres. */
+function distanceMeters(raw: string | undefined): number | undefined {
+  if (raw === undefined) return undefined;
+  const m = /^\s*([\d,]+(?:\.\d+)?)\s*(km|kilomet(?:er|re)s?|mi|miles?|m|met(?:er|re)s?)?\s*$/i.exec(raw);
+  if (!m) return undefined;
+  const value = Number(m[1].replace(/,/g, ""));
+  if (!Number.isFinite(value) || value <= 0) return undefined;
+  const unit = (m[2] ?? "").toLowerCase();
+  return unit.startsWith("mi") ? value * 1609.344 : unit === "m" || unit.startsWith("met") ? value : value * 1000;
+}
+
 /** A moment on this computer's calendar from `2026-10-20 00:57`, `2026-07-20 10:58:00 PM` or a bare `00:57` on `day`. */
 function moment(raw: string, day: string, before?: Date): Date | undefined {
   const m = /^(?:(\d{4}-\d{2}-\d{2})[ T])?(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i.exec(raw.trim());
@@ -364,6 +375,7 @@ function dayPart(kind: Exclude<HealthKind, "sleep" | "recovery">, rec: Rec): Day
     restingHR: positive(num(first(rec, "testrhr", "restingheartrate", "restinghr", "rhr", "restingheartratebpm")), 250),
     averageHR: positive(average(first(rec, "averageheartrate", "avgheartrate", "dailyavghr") ?? (heartRate && /^\s*avg/i.test(heartRate) ? heartRate : undefined)), 250),
     steps: positive(num(first(rec, "steps", "step", "stepcount", "stepscount", "totalsteps", "dailysteps"))),
+    distanceMeters: positive(distanceMeters(first(rec, "distance", "totaldistance", "dailydistance", "distancecovered", "distancekm", "distancemiles")), 500_000),
     // COROS's daily "Calories" are active kilocalories, matching health.day.calories from the watch and phone.
     calories: positive(num(first(rec, "calories", "activecalories", "activekcal", "caloriesburned", "kcal"))),
     exerciseMinutes: positive(minutes(first(rec, "exercise", "exerciseminutes", "exercisetime"))),

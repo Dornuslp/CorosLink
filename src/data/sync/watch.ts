@@ -3,6 +3,7 @@
 import type { Alarm, Goal, GoalKey, GpsMode, Watch } from "../watch";
 import { alarmKey, queueChange, sameValue, type Json, type PendingChange } from "@/lib/watch";
 import { locale, msg, t, tx } from "@/lib/i18n";
+import { distance } from "@/lib/units";
 import { dateToRef, refToDate, refToMs, type WatchAlarmBody, type WatchChangeBody, type WatchChangeKey, type WatchStateBody } from "./native";
 
 const MONTHS = [msg("Jan"), msg("Feb"), msg("Mar"), msg("Apr"), msg("May"), msg("Jun"), msg("Jul"), msg("Aug"), msg("Sep"), msg("Oct"), msg("Nov"), msg("Dec")];
@@ -58,7 +59,12 @@ export function goalsOf(state: WatchStateBody | undefined): Goal[] {
     const done = state?.today?.[g.field];
     const count = done == null ? "" : Math.round(done).toLocaleString(locale("en-US"));
     const soFar = done == null ? "" : g.key === "steps" ? t("{count} so far today", { count }) : t("{count} {unit} so far today", { count, unit: g.unit });
-    out.push({ key: g.key, name: t(g.name), unit: g.unit, goal, soFar, done: done ?? 0, step: g.step, max: g.max });
+    const distanceMeters = g.key === "steps" ? state?.today?.distanceMeters : undefined;
+    out.push({
+      key: g.key, name: t(g.name), unit: g.unit, goal, step: g.step, max: g.max,
+      soFar: distanceMeters != null && distanceMeters >= 0 ? `${soFar} · ${distance(distanceMeters, 2)}` : soFar,
+      done: done ?? 0,
+    });
   }
   return out;
 }

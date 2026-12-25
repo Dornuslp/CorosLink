@@ -35,6 +35,8 @@ export interface Recovery { percent: number; status?: string; fullRecoveryHours?
 export interface DayVitals {
   day: CalendarDay;
   steps?: number;
+  /** Distance travelled that day in metres, as the watch's pedometer counted it. */
+  distanceMeters?: number;
   /** kcal. */
   calories?: number;
   restingHR?: number;
@@ -333,6 +335,7 @@ export function filledDay(day: DayVitals, old: DayVitals | undefined): DayVitals
   if (!old) return day;
   const out = { ...day };
   out.steps = day.steps ?? old.steps;
+  out.distanceMeters = day.distanceMeters ?? old.distanceMeters;
   out.calories = day.calories ?? old.calories;
   if (day.restingHR === undefined) { out.restingHR = old.restingHR; out.restingHRSource = old.restingHRSource; }
   out.averageHR = day.averageHR ?? old.averageHR;
@@ -428,7 +431,7 @@ export function mergedOver(current: TrainingInsights, previous: TrainingInsights
 
 /** Nothing but the date. */
 export const isBlankDay = (d: DayVitals): boolean =>
-  d.steps === undefined && d.calories === undefined && d.restingHR === undefined && d.averageHR === undefined && d.hrv === undefined &&
+  d.steps === undefined && d.distanceMeters === undefined && d.calories === undefined && d.restingHR === undefined && d.averageHR === undefined && d.hrv === undefined &&
   d.sleepMinutes === undefined && d.sleepScore === undefined && d.stress === undefined && d.trainingLoad === undefined &&
   d.exerciseMinutes === undefined && d.acuteLoad === undefined && d.chronicLoad === undefined && d.loadRatio === undefined && d.loadComment === undefined;
 
@@ -469,7 +472,7 @@ const encodeStress = (s: SleepStress): JSONObject => compact({
 });
 
 export const encodeDayVitals = (d: DayVitals): JSONObject => compact({
-  day: encodeDay(d.day), steps: d.steps, calories: d.calories, restingHR: d.restingHR, averageHR: d.averageHR, hrv: d.hrv,
+  day: encodeDay(d.day), steps: d.steps, distanceMeters: d.distanceMeters, calories: d.calories, restingHR: d.restingHR, averageHR: d.averageHR, hrv: d.hrv,
   sleepMinutes: d.sleepMinutes, sleepScore: d.sleepScore, stress: d.stress, trainingLoad: d.trainingLoad, exerciseMinutes: d.exerciseMinutes,
   acuteLoad: d.acuteLoad, chronicLoad: d.chronicLoad, loadRatio: d.loadRatio, loadComment: d.loadComment, hrvSource: d.hrvSource,
   restingHRSource: d.restingHRSource,
@@ -580,7 +583,7 @@ export function decodeDayVitals(value: unknown): DayVitals {
   const i = (key: string) => opt(o[key], (v) => int(v, key));
   const d = (key: string) => opt(o[key], (v) => num(v, key));
   return compact({
-    day: decodeDay(o.day), steps: i("steps"), calories: i("calories"), restingHR: i("restingHR"), averageHR: i("averageHR"), hrv: i("hrv"),
+    day: decodeDay(o.day), steps: i("steps"), distanceMeters: d("distanceMeters"), calories: i("calories"), restingHR: i("restingHR"), averageHR: i("averageHR"), hrv: i("hrv"),
     sleepMinutes: i("sleepMinutes"), sleepScore: i("sleepScore"), stress: i("stress"), trainingLoad: d("trainingLoad"),
     exerciseMinutes: i("exerciseMinutes"), acuteLoad: d("acuteLoad"), chronicLoad: d("chronicLoad"), loadRatio: d("loadRatio"),
     loadComment: opt(o.loadComment, (v) => str(v, "loadComment")), hrvSource: opt(o.hrvSource, source),

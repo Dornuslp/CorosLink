@@ -139,7 +139,7 @@ describe("COROS sleep HRV, resting heart rate and daily figures", () => {
       "Note: sleep entries are dated by their wake-up day.",
       "",
       "--- 20261020 ---",
-      "Steps: 8,512 | Calories: 540 kcal | Exercise: 35 min",
+      "Steps: 8,512 | Calories: 540 kcal | Exercise: 35 min | Distance: 6.45 km",
       "Stress: Avg 31",
       "Sleep Summary:",
       "  Total: 7h 32min | Deep: 1h 3min | Light: 4h 18min | REM: 35 min | Awake: 1h 36min",
@@ -151,7 +151,7 @@ describe("COROS sleep HRV, resting heart rate and daily figures", () => {
     const parsed = parseHealthAnswers([{ kind: "daily", text: JSON.stringify(text) }]);
     // The header's resting heart rate is the current one: the newest day's.
     expect(parsed.days).toEqual({
-      "2026-10-20": { day: { year: 2026, month: 10, day: 20 }, steps: 8512, calories: 540, exerciseMinutes: 35, stress: 31 },
+      "2026-10-20": { day: { year: 2026, month: 10, day: 20 }, steps: 8512, distanceMeters: 6450, calories: 540, exerciseMinutes: 35, stress: 31 },
       "2026-10-21": { day: { year: 2026, month: 10, day: 21 }, restingHR: 50 },
     });
     expect(parsed.unread).toEqual([]);

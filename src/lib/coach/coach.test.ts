@@ -141,6 +141,7 @@ describe("read tools", () => {
   it("reads health, training, fuel, strength and the profile from what the phone sent", () => {
     expect(readHealth(items, clock, { topic: "hrv", days: 30 })).toMatch(/Overnight HRV \(ms\), \d+ days: average/);
     expect(readHealth(items, clock, { topic: "sleep" })).toMatch(/Last night/);
+    expect(readHealth(items, clock, { topic: "distance", days: 7 })).toMatch(/Distance \(km\)/);
     expect(readTraining(items, clock, { topic: "fitness" })).toMatch(/Fitness [\d.]+, fatigue [\d.]+, form/);
     expect(readTraining(items, clock, { topic: "week" })).toMatch(/Week of Mon 16 Nov: \d+ activities/);
     expect(readFuel(items, clock, {}, null)).toMatch(/Fuel on Fri 20 Nov: eaten \d+ kcal/);

@@ -15,7 +15,8 @@ export function healthFixture(options: { shortNight?: boolean } = {}): AthleteIt
   const days: NativeDayVitals[] = [], nights: NativeSleepNight[] = [];
   for (let back = 40; back >= 0; back--) {
     const k = key(NOW - back * 86_400_000), wave = Math.sin(back / 3);
-    days.push({ day: day(k), hrv: Math.round(58 + 4 * wave - (back < 3 && !options.shortNight ? 7 : 0)), restingHR: Math.round(49 + 1.5 * wave), steps: 8000 + Math.round(2500 * wave), exerciseMinutes: 35 + Math.round(10 * wave), calories: 560 + Math.round(80 * wave), stress: 30 + Math.round(12 * wave) });
+    const steps = 8000 + Math.round(2500 * wave);
+    days.push({ day: day(k), hrv: Math.round(58 + 4 * wave - (back < 3 && !options.shortNight ? 7 : 0)), restingHR: Math.round(49 + 1.5 * wave), steps, distanceMeters: Math.round(steps * 0.76), exerciseMinutes: 35 + Math.round(10 * wave), calories: 560 + Math.round(80 * wave), stress: 30 + Math.round(12 * wave) });
     const minutes = back === 0 && options.shortNight ? 278 : 440 + Math.round(30 * wave);
     const bed = NOW - back * 86_400_000 - 9 * 3_600_000 - minutes * 60_000 + 15 * 60_000;
     const night: NativeSleepNight = { day: day(k), totalMinutes: minutes, score: 78 + Math.round(6 * wave), deepMinutes: 72, remMinutes: 91, lightMinutes: minutes - 178, awakeMinutes: 15, bedtime: msToRef(bed), wakeTime: msToRef(bed + (minutes + 15) * 60_000) };

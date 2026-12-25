@@ -337,11 +337,12 @@ export function readStreams(items: AthleteItems, clock: Clock, id: unknown, inpu
 
 /* ───────────── Health ───────────── */
 
-export type HealthMetric = "hrv" | "resting_hr" | "sleep" | "sleep_score" | "stress" | "steps" | "load";
+export type HealthMetric = "hrv" | "resting_hr" | "sleep" | "sleep_score" | "stress" | "steps" | "distance" | "load";
 
 export const METRIC_WORDS: Record<HealthMetric, { name: string; unit: string }> = {
   hrv: { name: "Overnight HRV", unit: "ms" }, resting_hr: { name: "Resting heart rate", unit: "bpm" }, sleep: { name: "Sleep", unit: "h" },
-  sleep_score: { name: "Sleep score", unit: "" }, stress: { name: "Stress", unit: "" }, steps: { name: "Steps", unit: "" }, load: { name: "Training load", unit: "" },
+  sleep_score: { name: "Sleep score", unit: "" }, stress: { name: "Stress", unit: "" }, steps: { name: "Steps", unit: "" },
+  distance: { name: "Distance", unit: "km" }, load: { name: "Training load", unit: "" },
 };
 
 export const isMetric = (v: unknown): v is HealthMetric => typeof v === "string" && v in METRIC_WORDS;
@@ -354,6 +355,7 @@ export function metricSeries(items: AthleteItems, clock: Clock, metric: HealthMe
     const day = calendarDayKey(d.day);
     if (day < from || day > end) continue;
     const v = metric === "hrv" ? d.hrv : metric === "resting_hr" ? d.restingHR : metric === "stress" ? d.stress : metric === "steps" ? d.steps
+      : metric === "distance" ? (finite(d.distanceMeters) ? Math.round((d.distanceMeters / 1000) * 100) / 100 : undefined)
       : metric === "load" ? d.trainingLoad : metric === "sleep" ? (finite(d.sleepMinutes) ? Math.round((d.sleepMinutes / 60) * 100) / 100 : undefined) : d.sleepScore;
     if (finite(v)) out.set(day, v);
   }
@@ -405,12 +407,13 @@ export function readHealth(items: AthleteItems, clock: Clock, input: { topic?: s
   if (want("resting_hr")) out.push(seriesText(items, clock, "resting_hr", days));
   if (want("stress")) out.push(seriesText(items, clock, "stress", days));
   if (want("steps")) out.push(seriesText(items, clock, "steps", days));
+  if (want("distance")) out.push(seriesText(items, clock, "distance", days));
   if (want("energy")) {
     const e = items.energy[today(clock)];
     if (!e) out.push("Energy: nothing from the phone for today.");
     else out.push(`Energy today: ${e.now ? `now ${e.now.level}` : "no current level"}${e.woke ? `, woke at ${e.woke.level}` : ""}${e.bedtime ? `, went to bed at ${e.bedtime.level}` : ""}${e.trend ? `, trend ${e.trend}` : ""}${e.learning ? " (still learning this athlete)" : ""}. Events: ${(e.events ?? []).slice(0, 12).map((v) => `${v.kind}${v.workoutName ? ` "${quoted(v.workoutName, 40)}"` : ""}${finite(v.change) ? ` ${v.change > 0 ? "+" : ""}${v.change}` : ""}`).join(", ") || "none"}`);
   }
-  return out.length ? out.join("\n") : "Unknown topic. Use sleep, hrv, resting_hr, stress, steps, energy or all.";
+  return out.length ? out.join("\n") : "Unknown topic. Use sleep, hrv, resting_hr, stress, steps, distance, energy or all.";
 }
 
 /* ───────────── Training ───────────── */

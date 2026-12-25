@@ -104,6 +104,7 @@ export function healthFromItems(
   const sleep = daily(first, count, (k) => nightBy.get(k)?.totalMinutes ?? dayBy.get(k)?.sleepMinutes);
   const stress = daily(first, count, (k) => dayBy.get(k)?.stress);
   const steps = daily(first, count, (k) => dayBy.get(k)?.steps);
+  const distance = daily(first, count, (k) => dayBy.get(k)?.distanceMeters);
   const waking = daily(first, count, (k) => energyBy.get(k)?.woke?.level);
 
   const morning: MorningMeasure[] = [];
@@ -126,6 +127,7 @@ export function healthFromItems(
     { id: "sleep", name: t("Sleep"), hue: "violet", unit: "", format: "hours", values: sleep.map((m) => (m == null ? null : m / 60)) },
     { id: "stress", name: t("Stress"), hue: "coral", unit: "", format: "int", values: stress },
     { id: "steps", name: t("Steps"), hue: "orange", unit: "", format: "thousands", values: steps },
+    { id: "distance", name: t("Distance"), hue: "blue", unit: "", format: "distance", values: distance },
     { id: "energy", name: t("Energy on waking"), hue: "mint", unit: "", format: "int", values: waking },
   ];
   return { lastDay, energyNow, night, morning, trends: all.filter((series) => series.values.some((v) => v != null)) };

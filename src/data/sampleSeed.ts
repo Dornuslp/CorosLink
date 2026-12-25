@@ -133,8 +133,9 @@ export function seedItems(now: Date = new Date()): SeedItem[] {
     const score = Math.max(52, Math.min(96, Math.round(62 + (sleepMinutes - 380) * 0.2 + (rnd() - 0.5) * 12)));
     const night = nightOf(date, sleepMinutes, score, d < 14, rnd);
     add("health.night", k, night);
+    const steps = Math.round((6200 + rnd() * 6400 + (trained ? 3800 : 0)) * partial);
     const v: NativeDayVitals = {
-      day: calDay(date), steps: Math.round((6200 + rnd() * 6400 + (trained ? 3800 : 0)) * partial),
+      day: calDay(date), steps, distanceMeters: Math.round(steps * 0.76),
       calories: Math.round(((trained ? trained.minutes * 10.5 : 0) + 180 + rnd() * 320) * Math.max(partial, 0.3)),
       restingHR: Math.round(49 + (rnd() - 0.5) * 4 - (59 - d) * 0.015), averageHR: Math.round(63 + rnd() * 8),
       hrv: Math.round(57 + (59 - d) * 0.07 + (rnd() - 0.5) * 12), sleepMinutes: night.totalMinutes, sleepScore: night.score,
